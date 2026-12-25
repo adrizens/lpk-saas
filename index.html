@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype UI/UX (UI-01 s.d. UI-17) | LPK-Hub Multi-Tenant & AI KYC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --brand-blue: #1D4ED8;
+            --brand-dark: #1E3A8A;
+            --ai-teal: #0D9488;
+            --sidebar-dark: #0F172A;
+            --canvas-bg: #F1F5F9;
+        }
+        body {
+            background-color: var(--canvas-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #0F172A;
+        }
+        /* Switcher Bar khusus Demo UI/UX */
+        .ui-switcher-bar {
+            background: #0F172A;
+            border-bottom: 2px solid var(--ai-teal);
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Komponen Desain Sistem */
+        .tenant-pill { background-color: #CCFBF1; color: #0F766E; font-weight: 600; font-size: 0.85rem; }
+        .badge-valid { background-color: #DCFCE7; color: #15803D; font-weight: 600; }
+        .badge-warn { background-color: #FEF3C7; color: #B45309; font-weight: 600; }
+        .badge-danger-soft { background-color: #FEE2E2; color: #B91C1C; font-weight: 600; }
+        .card-ui { border: 1px solid #CBD5E1; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+
+        /* Sidebar Admin & Super Admin */
+        .admin-wrapper { display: flex; min-height: calc(100vh - 56px); }
+        .admin-sidebar {
+            width: 250px;
+            background: var(--sidebar-dark);
+            color: #CBD5E1;
+            flex-shrink: 0;
+            padding: 20px 14px;
+        }
+        .admin-sidebar .nav-link {
+            color: #CBD5E1;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .admin-sidebar .nav-link:hover { background: #1E293B; color: #FFFFFF; }
+        .admin-sidebar .nav-link.active { background: var(--brand-blue); color: #FFFFFF; font-weight: 600; }
+        .admin-content { flex-grow: 1; padding: 24px; overflow-x: auto; }
+
+        /* Stepper KYC 5 Langkah */
+        .kyc-stepper { display: flex; justify-content: space-between; position: relative; margin-bottom: 24px; }
+        .kyc-stepper::before {
+            content: ''; position: absolute; top: 15px; left: 5%; right: 5%; height: 2px; background: #CBD5E1; z-index: 0;
+        }
+        .step-item { position: relative; z-index: 1; text-align: center; flex: 1; }
+        .step-circle {
+            width: 32px; height: 32px; border-radius: 50%; background: #E2E8F0; color: #475569;
+            display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; margin-bottom: 6px;
+        }
+        .step-item.active .step-circle { background: var(--brand-blue); color: #FFFFFF; }
+        .step-item.done .step-circle { background: #15803D; color: #FFFFFF; }
+        .step-label { font-size: 0.78rem; color: #64748B; font-weight: 600; }
+        .step-item.active .step-label { color: var(--brand-blue); }
+
+        /* Simulasi Kamera & Peta Geofencing */
+        .camera-box { background: #0F172A; border-radius: 14px; color: #FFFFFF; padding: 24px; }
+        .camera-viewport {
+            background: #1E293B; border: 2px solid #334155; border-radius: 12px;
+            height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+        }
+        .face-oval {
+            width: 150px; height: 195px; border: 3px dashed #22C55E; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+        }
+        .map-mock {
+            background: #E0F2FE; border: 1px solid #94A3B8; border-radius: 12px; height: 220px; position: relative; overflow: hidden;
+        }
+        .map-radius {
+            width: 150px; height: 150px; background: rgba(13, 148, 136, 0.25); border: 2px solid #0D9488;
+            border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+        .ktp-mock {
+            background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%); border: 2px solid #0284C7;
+            border-radius: 10px; padding: 14px; font-size: 0.82rem; position: relative;
+        }
+        .ocr-highlight {
+            background: rgba(254, 240, 138, 0.65); border: 1px dashed #CA8A04; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px;
+        }
+        .a4-preview {
+            background: #FFFFFF; border: 1px solid #94A3B8; border-radius: 4px;
+            padding: 36px 28px; min-height: 440px; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        @media (max-width: 991.98px) {
+            .admin-wrapper { flex-direction: column; }
+            .admin-sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOOLBAR SWITCHER UNTUK MENGUJI SELURUH 17 LAYAR -->
+<div class="ui-switcher-bar py-2 px-3">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 text-white">
+            <span class="badge bg-info text-dark fw-bold">DEMO UI/UX</span>
+            <span class="small fw-semibold">LPK-Hub Multi-Tenant &amp; AI KYC (UI-01 s.d. UI-17)</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="screenSelect" class="text-white-50 small mb-0 d-none d-md-inline">Pilih Layar:</label>
+            <select id="screenSelect" class="form-select form-select-sm bg-dark text-white border-secondary" style="min-width: 280px;" onchange="showScreen(this.value)">
+                <optgroup label="Fase 1: Portal & Pendaftaran">
+                    <option value="ui-01">UI-01 — Portal Utama & Pilih LPK</option>
+                    <option value="ui-02">UI-02 — Pilih Program, Daftar & Login</option>
+                    <option value="ui-03">UI-03 — Melengkapi Biodata (Jalur A)</option>
+                </optgroup>
+                <optgroup label="Fase 2: AI KYC & Verifikasi">
+                    <option value="ui-04">UI-04 — Upload KTP & AI Authenticity</option>
+                    <option value="ui-05">UI-05 — AI OCR KTP & Validasi Data</option>
+                    <option value="ui-06">UI-06 — Selfie Liveness & Face Match</option>
+                    <option value="ui-07">UI-07 — Status Verifikasi & Jadwal</option>
+                </optgroup>
+                <optgroup label="Fase 3: Admin LPK (KYC) & Super Admin">
+                    <option value="ui-08">UI-08 — Admin LPK: Antrean KYC</option>
+                    <option value="ui-09">UI-09 — Admin LPK: Detail & Keputusan KYC</option>
+                    <option value="ui-10">UI-10 — Super Admin Global</option>
+                </optgroup>
+                <optgroup label="Modul Tambahan: Dashboard Peserta">
+                    <option value="ui-11">UI-11 — Dashboard Peserta & Profil</option>
+                    <option value="ui-12">UI-12 — Presensi Face ID + Radius GPS</option>
+                    <option value="ui-13">UI-13 — Riwayat Pelatihan & Sertifikat</option>
+                </optgroup>
+                <optgroup label="Modul Tambahan: Dashboard Admin LPK">
+                    <option value="ui-14">UI-14 — Persetujuan Ikut Program</option>
+                    <option value="ui-15">UI-15 — Daftar Presensi Peserta</option>
+                    <option value="ui-16">UI-16 — Upload Sertifikat Peserta</option>
+                    <option value="ui-17">UI-17 — Generator Laporan Dinas Otomatis</option>
+                </optgroup>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-01: PORTAL UTAMA MULTI-TENANT & PEMILIHAN LPK          -->
+<!-- ========================================================= -->
+<div id="ui-01" class="screen active">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" onclick="showScreen('ui-01')">
+                <span class="badge bg-primary p-2 rounded-3">LPK</span> LPK-Hub Multi-Tenant
+            </a>
+            <div class="d-flex gap-2">
+                <button class="btn btn-light btn-sm fw-semibold text-primary" onclick="showScreen('ui-01')">Beranda</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="showScreen('ui-07')">Cek Status</button>
+                <button class="btn btn-primary btn-sm" onclick="showScreen('ui-08')">Login Admin LPK</button>
+                <button class="btn btn-dark btn-sm" onclick="showScreen('ui-10')">Super Admin</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="p-5 rounded-4 text-white mb-4" style="background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);">
+            <span class="badge bg-dark bg-opacity-50 text-info mb-3 px-3 py-2 rounded-pill">PLATFORM SAAS LPK MULTI-TENANT • AI KYC</span>
+            <h1 class="fw-bold mb-2">Temukan Lembaga Pelatihan Kerja (LPK) &amp; Daftar Mandiri</h1>
+            <p class="lead mb-4 opacity-90" style="max-width: 720px;">Satu portal terintegrasi dengan isolasi data tiap LPK, verifikasi keaslian KTP otomatis, ekstraksi AI OCR, dan pencocokan wajah selfie sebelum persetujuan admin lembaga.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-info text-dark fw-semibold px-4" onclick="showScreen('ui-02')">Jelajahi Daftar LPK</button>
+                <button class="btn btn-outline-light px-4" onclick="showScreen('ui-08')">Login Admin LPK</button>
+            </div>
+        </div>
+
+        <div class="card-ui p-3 mb-4">
+            <div class="row g-2">
+                <div class="col-md-6"><input type="text" class="form-control" placeholder="Cari nama LPK atau keahlian (contoh: Tata Busana, IT, Otomotif)..."></div>
+                <div class="col-md-3"><select class="form-select"><option>Lokasi: Semua Wilayah</option><option>Kota Tegal</option><option>Kab. Brebes</option></select></div>
+                <div class="col-md-2"><select class="form-select"><option>Status: Buka</option></select></div>
+                <div class="col-md-1 d-grid"><button class="btn btn-primary">Cari</button></div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Pilih Lembaga Pelatihan Kerja (Tenant LPK Aktif)</h5>
+            <small class="text-muted">Menampilkan 3 tenant aktif terverifikasi</small>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card-ui h-100 overflow-hidden">
+                    <div class="p-3 text-white" style="background: #1D4ED8;">
+                        <h5 class="fw-bold mb-0">LPK Karya Mandiri</h5>
+                        <small>Kota Tegal, Jawa Tengah</small>
+                    </div>
+                    <div class="p-3 d-flex flex-column">
+                        <span class="badge bg-primary-subtle text-primary mb-2 align-self-start">Akreditasi A • 6 Program</span>
+                        <span class="badge badge-valid mb-3 align-self-start">Gelombang III Buka (Kuota: 38/50)</span>
+                        <p class="small text-muted mb-3"><strong>Bidang:</strong> Pemrograman Web, UI/UX, Admin Perkantoran</p>
+                        <p class="small text-success fw-semibold mb-3">✓ Pendaftaran AI KYC (KTP + Selfie)</p>
+                        <button class="btn btn-primary w-100 fw-semibold mt-auto" onclick="showScreen('ui-02')">Pilih LPK ini</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-ui h-100 overflow-hidden">
+                    <div class="p-3 text-white" style="background: #0D9488;">
+                        <h5 class="fw-bold mb-0">LPK Nusantara Teknik</h5>
+                        <small>Kab. Brebes, Jawa Tengah</small>
+                    </div>
+                    <div class="p-3 d-flex flex-column">
+                        <span class="badge bg-info-subtle text-dark mb-2 align-self-start">Akreditasi B • 4 Program</span>
+                        <span class="badge badge-valid mb-3 align-self-start">Gelombang II Buka (Kuota: 19/30)</span>
+                        <p class="small text-muted mb-3"><strong>Bidang:</strong> Teknik Las, Otomotif, Mekanik Industri</p>
+                        <p class="small text-success fw-semibold mb-3">✓ Pendaftaran AI KYC (KTP + Selfie)</p>
+                        <button class="btn text-white w-100 fw-semibold mt-auto" style="background:#0D9488;" onclick="showScreen('ui-02')">Pilih LPK ini</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-ui h-100 overflow-hidden">
+                    <div class="p-3 text-white" style="background: #4F46E5;">
+                        <h5 class="fw-bold mb-0">LPK Bina Prestasi</h5>
+                        <small>Kota Semarang, Jawa Tengah</small>
+                    </div>
+                    <div class="p-3 d-flex flex-column">
+                        <span class="badge bg-primary-subtle text-primary mb-2 align-self-start">Akreditasi A • 5 Program</span>
+                        <span class="badge badge-valid mb-3 align-self-start">Gelombang I Buka (Kuota: 42/60)</span>
+                        <p class="small text-muted mb-3"><strong>Bidang:</strong> Bahasa Jepang, Tata Boga, Perhotelan</p>
+                        <p class="small text-success fw-semibold mb-3">✓ Pendaftaran AI KYC (KTP + Selfie)</p>
+                        <button class="btn text-white w-100 fw-semibold mt-auto" style="background:#4F46E5;" onclick="showScreen('ui-02')">Pilih LPK ini</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-02: PEMILIHAN PROGRAM, REGISTRASI & LOGIN PESERTA      -->
+<!-- ========================================================= -->
+<div id="ui-02" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" onclick="showScreen('ui-01')"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</a>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">Tenant Aktif: LPK Karya Mandiri (Tegal)</span>
+            <button class="btn btn-outline-secondary btn-sm" onclick="showScreen('ui-01')">← Ganti LPK</button>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 h-100">
+                    <h5 class="fw-bold mb-1">1. Pilih Program Pelatihan &amp; Gelombang</h5>
+                    <p class="text-muted small mb-3">LPK Karya Mandiri membuka program bersertifikat berikut:</p>
+
+                    <div class="border border-primary border-2 rounded-3 p-3 mb-3 bg-primary-subtle bg-opacity-25">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">Pemrograman Web &amp; Bootstrap 5</h6>
+                                <small class="text-muted d-block">Gelombang III • 12 Minggu • Tatap Muka</small>
+                                <small class="text-success fw-semibold">Kuota: 38/50 Tersedia</small>
+                            </div>
+                            <span class="badge bg-primary">DIPILIH</span>
+                        </div>
+                    </div>
+                    <div class="border rounded-3 p-3 mb-3">
+                        <h6 class="fw-bold mb-1">Desain Grafis &amp; UI/UX Digital</h6>
+                        <small class="text-muted d-block">Gelombang III • 8 Minggu • Hybrid</small>
+                        <small class="text-success fw-semibold">Kuota: 21/30 Tersedia</small>
+                    </div>
+                    <div class="border rounded-3 p-3 mb-4">
+                        <h6 class="fw-bold mb-1">Administrasi Perkantoran &amp; Excel</h6>
+                        <small class="text-muted d-block">Gelombang IV • 6 Minggu • Pagi/Sore</small>
+                        <small class="text-success fw-semibold">Kuota: 45/50 Tersedia</small>
+                    </div>
+
+                    <div class="alert alert-info mb-0 small">
+                        <strong>Persyaratan Verifikasi Identitas (AI KYC):</strong>
+                        <ul class="mb-0 mt-1 ps-3">
+                            <li>Siapkan E-KTP asli (foto jelas, tidak buram/fotokopi)</li>
+                            <li>Lakukan verifikasi wajah Selfie dengan kamera aktif</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 h-100">
+                    <h5 class="fw-bold mb-3">2. Akun Peserta (Registrasi / Login)</h5>
+                    <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-3">
+                        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabReg">Registrasi Peserta</a></li>
+                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabLog">Login Peserta</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tabReg">
+                            <div class="mb-3"><label class="form-label small fw-semibold">Nama Lengkap Peserta</label><input type="text" class="form-control" value="Ananda Adhitama Afriansyah"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Alamat Email Aktif</label><input type="email" class="form-control" value="adhitama.peserta@email.com"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Nomor WhatsApp Aktif</label><input type="text" class="form-control" value="0812-3456-7890"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi &amp; Konfirmasi</label><input type="password" class="form-control" value="password123"></div>
+                            <button class="btn btn-primary w-100 fw-semibold py-2" onclick="showScreen('ui-03')">Daftar &amp; Lanjut Biodata (UI-03) →</button>
+                        </div>
+                        <div class="tab-pane fade" id="tabLog">
+                            <div class="mb-3"><label class="form-label small fw-semibold">Email</label><input type="email" class="form-control" value="adhitama.peserta@email.com"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi</label><input type="password" class="form-control" value="password123"></div>
+                            <button class="btn text-white w-100 fw-semibold py-2" style="background:#0D9488;" onclick="showScreen('ui-11')">Masuk ke Dashboard Peserta (UI-11) →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-03: MELENGKAPI BIODATA (JALUR CONNECTOR A)             -->
+<!-- ========================================================= -->
+<div id="ui-03" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">LPK Karya Mandiri • Pemrograman Web</span>
+            <button class="btn btn-outline-secondary btn-sm" onclick="showScreen('ui-11')">Dashboard Peserta</button>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="card-ui p-3 mb-4">
+            <div class="kyc-stepper mb-0">
+                <div class="step-item active"><div class="step-circle">1</div><div class="step-label">Biodata &amp; Program</div></div>
+                <div class="step-item"><div class="step-circle">2</div><div class="step-label">Upload KTP &amp; Cek AI</div></div>
+                <div class="step-item"><div class="step-circle">3</div><div class="step-label">AI OCR &amp; Validasi</div></div>
+                <div class="step-item"><div class="step-circle">4</div><div class="step-label">Selfie &amp; Face Match</div></div>
+                <div class="step-item"><div class="step-circle">5</div><div class="step-label">Status Persetujuan</div></div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-lg-8">
+                <div class="card-ui p-4">
+                    <h5 class="fw-bold mb-1">Langkah 1: Melengkapi Biodata Peserta (Jalur Connector A)</h5>
+                    <p class="text-muted small mb-4">Data yang Anda masukkan akan divalidasi kesesuaiannya terhadap hasil pembacaan AI OCR KTP.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label small fw-semibold">NIK (16 Digit Sesuai KTP)*</label><input type="text" class="form-control" value="3328091205010004"></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Nama Lengkap Sesuai KTP*</label><input type="text" class="form-control" value="ANANDA ADHITAMA AFRIANSYAH"></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Tempat Lahir*</label><input type="text" class="form-control" value="TEGAL"></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Tanggal Lahir*</label><input type="date" class="form-control" value="2001-05-12"></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Jenis Kelamin*</label><select class="form-select"><option>Laki-laki</option><option>Perempuan</option></select></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Pendidikan Terakhir*</label><input type="text" class="form-control" value="D4 / S1 Teknik Informatika"></div>
+                        <div class="col-12"><label class="form-label small fw-semibold">Alamat Lengkap Sesuai KTP*</label><input type="text" class="form-control" value="JL. MERDEKA NO. 14 RT 02 RW 04, KEL. SLAWI, KAB. TEGAL"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-outline-secondary">Simpan Draft</button>
+                        <button class="btn btn-primary fw-semibold px-4" onclick="showScreen('ui-04')">Simpan &amp; Lanjut Upload KTP →</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+                <div class="card-ui p-3 mb-3">
+                    <span class="badge bg-primary-subtle text-primary mb-2">ATURAN VALIDASI DATA</span>
+                    <ul class="small text-muted ps-3 mb-0">
+                        <li>Gunakan ejaan nama persis KTP</li>
+                        <li>NIK wajib tepat 16 digit angka</li>
+                        <li>Data tersimpan terisolasi di tenant LPK Karya Mandiri</li>
+                    </ul>
+                </div>
+                <div class="p-3 rounded-3 border border-warning bg-warning-subtle">
+                    <span class="badge bg-warning text-dark mb-2">STATE JALUR CONNECTOR A</span>
+                    <p class="small mb-2"><strong>Jika Verifikasi Sebelumnya Gagal [T]:</strong><br>Perbaiki NIK/Nama yang selisih dengan KTP, lalu lanjutkan ke Upload KTP &amp; Selfie ulang.</p>
+                    <button class="btn btn-warning btn-sm w-100 fw-semibold" onclick="showScreen('ui-04')">Perbaiki &amp; Verifikasi Ulang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-04: UPLOAD KTP & AI VERIFIKASI DOKUMEN ASLI            -->
+<!-- ========================================================= -->
+<div id="ui-04" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">LPK Karya Mandiri • Tahap Keaslian Dokumen</span>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="card-ui p-3 mb-4">
+            <div class="kyc-stepper mb-0">
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">Biodata &amp; Program</div></div>
+                <div class="step-item active"><div class="step-circle">2</div><div class="step-label">Upload KTP &amp; Cek AI</div></div>
+                <div class="step-item"><div class="step-circle">3</div><div class="step-label">AI OCR &amp; Validasi</div></div>
+                <div class="step-item"><div class="step-circle">4</div><div class="step-label">Selfie &amp; Face Match</div></div>
+                <div class="step-item"><div class="step-circle">5</div><div class="step-label">Status Persetujuan</div></div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <!-- Panel Kiri: Valid [Y] -->
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 border-success border-2 h-100">
+                    <span class="badge badge-valid mb-3 py-2 px-3 w-100">SKENARIO [Y]: DOKUMEN VALID → LANJUT KE AI OCR</span>
+                    <div class="ktp-mock mb-3">
+                        <div class="fw-bold text-primary border-bottom border-primary pb-1 mb-2 text-center">PROVINSI JAWA TENGAH • KOTA TEGAL</div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div><strong>NIK : 3328091205010004</strong></div>
+                                <div>Nama : ANANDA ADHITAMA A.</div>
+                                <div>TTL : TEGAL, 12-05-2001</div>
+                                <div>Alamat: JL. MERDEKA NO. 14 TEGAL</div>
+                            </div>
+                            <div class="bg-danger rounded d-flex align-items-center justify-content-center text-white" style="width: 68px; height: 84px;"><i class="bi bi-person-fill fs-1"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-light p-3 rounded-3 border mb-3 small">
+                        <div class="fw-bold mb-2">Hasil AI Document Authenticity Check (Sebelum OCR):</div>
+                        <div class="d-flex justify-content-between mb-1"><span>✓ Deteksi Manipulasi / Editan</span><span class="badge badge-valid">ASLI (98%)</span></div>
+                        <div class="d-flex justify-content-between mb-1"><span>✓ Deteksi Fotokopi / Layar Monitor</span><span class="badge badge-valid">FISIK ASLI</span></div>
+                        <div class="d-flex justify-content-between"><span>✓ Ketajaman Citra (Anti-Blur)</span><span class="badge badge-valid">JELAS (96%)</span></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary w-50">Ganti Foto KTP</button>
+                        <button class="btn btn-success w-50 fw-semibold" onclick="showScreen('ui-05')">Lanjut Proses AI OCR →</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Panel Kanan: Ditolak [T -> B] -->
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 border-danger border-2 h-100">
+                    <span class="badge badge-danger-soft mb-3 py-2 px-3 w-100">SKENARIO [T → B]: TIDAK VALID → UNGGAH ULANG KTP</span>
+                    <div class="ktp-mock mb-3 opacity-50">
+                        <div class="position-absolute top-50 start-50 translate-middle badge bg-danger fs-6 px-3 py-2 text-center shadow">CITRA BURAM / GLARE<br>INDIKASI FOTOKOPI</div>
+                        <div class="fw-bold text-secondary border-bottom pb-1 mb-2 text-center">PROVINSI JAWA TENGAH • KOTA TEGAL</div>
+                        <div style="height: 84px;"></div>
+                    </div>
+                    <div class="alert alert-danger small mb-3">
+                        <strong>Dokumen Ditolak — Alasan AI Authenticity:</strong>
+                        <ul class="mb-0 mt-1 ps-3">
+                            <li>✕ Ketajaman teks KTP rendah (Blur Score 28/100)</li>
+                            <li>✕ Terdeteksi pantulan cahaya / indikasi fotokopi grayscale</li>
+                        </ul>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-danger w-50 fw-semibold">↻ Unggah Ulang KTP (B)</button>
+                        <button class="btn btn-secondary w-50" disabled>OCR Terkunci</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-05: EKSTRAKSI AI OCR KTP & VALIDASI BIODATA            -->
+<!-- ========================================================= -->
+<div id="ui-05" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">LPK Karya Mandiri • AI OCR &amp; Validasi</span>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="card-ui p-3 mb-4">
+            <div class="kyc-stepper mb-0">
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">Biodata &amp; Program</div></div>
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">Upload KTP &amp; Cek AI</div></div>
+                <div class="step-item active"><div class="step-circle">3</div><div class="step-label">AI OCR &amp; Validasi</div></div>
+                <div class="step-item"><div class="step-circle">4</div><div class="step-label">Selfie &amp; Face Match</div></div>
+                <div class="step-item"><div class="step-circle">5</div><div class="step-label">Status Persetujuan</div></div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-lg-5">
+                <div class="card-ui p-4 h-100">
+                    <h6 class="fw-bold mb-1">Hasil Pemindaian AI OCR pada KTP</h6>
+                    <small class="text-muted d-block mb-3">Area kuning menandai blok teks yang diekstrak:</small>
+                    <div class="ktp-mock mb-3">
+                        <div class="fw-bold text-primary border-bottom border-primary pb-1 mb-2 text-center">PROVINSI JAWA TENGAH • KOTA TEGAL</div>
+                        <div class="ocr-highlight"><strong>NIK : 3328091205010004</strong></div>
+                        <div class="ocr-highlight">Nama : ANANDA ADHITAMA A.</div>
+                        <div class="ocr-highlight">TTL : TEGAL, 12-05-2001</div>
+                        <div class="ocr-highlight">Alamat: JL. MERDEKA NO. 14</div>
+                    </div>
+                    <div class="badge badge-valid w-100 py-2 mb-2">Format NIK Valid: 16 Digit Numerik ✓</div>
+                    <div class="badge tenant-pill w-100 py-2 mb-3">Rata-rata OCR Confidence: 97.2%</div>
+                    <button class="btn btn-outline-secondary btn-sm w-100" onclick="showScreen('ui-04')">← Ulang Upload Foto KTP (B)</button>
+                </div>
+            </div>
+            <div class="col-12 col-lg-7">
+                <div class="card-ui p-4 h-100">
+                    <h6 class="fw-bold mb-3">Validasi Kesesuaian Biodata Input vs Ekstraksi AI OCR</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered align-middle small">
+                            <thead class="table-light"><tr><th>FIELD</th><th>HASIL AI OCR (KTP)</th><th>BIODATA INPUT</th><th>STATUS</th></tr></thead>
+                            <tbody>
+                                <tr><td class="fw-bold">NIK</td><td>3328091205010004</td><td>3328091205010004</td><td><span class="badge badge-valid">COCOK ✓</span></td></tr>
+                                <tr><td class="fw-bold">Nama</td><td>ANANDA ADHITAMA A.</td><td>Ananda Adhitama A.</td><td><span class="badge badge-valid">COCOK ✓</span></td></tr>
+                                <tr><td class="fw-bold">TTL</td><td>TEGAL, 12-05-2001</td><td>TEGAL, 12-05-2001</td><td><span class="badge badge-valid">COCOK ✓</span></td></tr>
+                                <tr><td class="fw-bold">Alamat</td><td>JL. MERDEKA NO. 14</td><td>JL. MERDEKA NO. 14</td><td><span class="badge badge-valid">COCOK ✓</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-warning text-dark w-50 fw-semibold" onclick="showScreen('ui-03')">✎ Perbaiki Biodata (A)</button>
+                        <button class="btn btn-primary w-50 fw-semibold" onclick="showScreen('ui-06')">Data Sesuai &amp; Lanjut Selfie →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-06: VERIFIKASI SELFIE & AI FACE MATCHING               -->
+<!-- ========================================================= -->
+<div id="ui-06" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">LPK Karya Mandiri • Liveness &amp; Face Matching</span>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="card-ui p-3 mb-4">
+            <div class="kyc-stepper mb-0">
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">Biodata &amp; Program</div></div>
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">Upload KTP &amp; Cek AI</div></div>
+                <div class="step-item done"><div class="step-circle">✓</div><div class="step-label">AI OCR &amp; Validasi</div></div>
+                <div class="step-item active"><div class="step-circle">4</div><div class="step-label">Selfie &amp; Face Match</div></div>
+                <div class="step-item"><div class="step-circle">5</div><div class="step-label">Status Persetujuan</div></div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="camera-box h-100">
+                    <h5 class="fw-bold mb-1">Kamera Verifikasi Selfie &amp; Liveness</h5>
+                    <p class="small text-white-50 mb-3">Posisikan wajah di dalam oval dan kedipkan mata sekali:</p>
+                    <div class="camera-viewport mb-3">
+                        <div class="face-oval"><i class="bi bi-person-fill text-warning" style="font-size: 6rem;"></i></div>
+                        <span class="badge bg-success px-3 py-2 rounded-pill">✓ LIVENESS PASSED (98% — SUBJEK HIDUP)</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-secondary w-50">↻ Ambil Ulang Selfie</button>
+                        <button class="btn btn-info text-dark fw-semibold w-50">Proses Face Matching</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 h-100">
+                    <h5 class="fw-bold mb-3">Hasil AI Face Matching &amp; Keputusan Verifikasi</h5>
+                    <div class="d-flex justify-content-around align-items-center bg-light p-3 rounded-3 border mb-3">
+                        <div class="text-center"><i class="bi bi-person-square text-primary fs-1"></i><div class="small fw-semibold">Wajah Foto KTP</div></div>
+                        <span class="badge bg-success fs-5 px-3 py-2 rounded-pill">92.4%</span>
+                        <div class="text-center"><i class="bi bi-person-bounding-box text-success fs-1"></i><div class="small fw-semibold">Foto Selfie Live</div></div>
+                    </div>
+                    <div class="p-3 rounded-3 border border-success bg-success-subtle mb-3">
+                        <div class="fw-bold text-success mb-1">CABANG [Y]: HASIL VERIFIKASI TERINDIKASI SESUAI</div>
+                        <small class="d-block mb-2">• Keaslian KTP: Asli (98%) | OCR &amp; NIK: Cocok 100%<br>• Liveness: Lolos (98%) | Face Matching: 92.4% (&ge; 75%)</small>
+                        <button class="btn btn-primary w-100 fw-semibold" onclick="showScreen('ui-07')">Kirim Berkas → Menunggu Persetujuan Admin</button>
+                    </div>
+                    <div class="p-3 rounded-3 border border-danger bg-danger-subtle">
+                        <div class="fw-bold text-danger small mb-1">CABANG [T → A]: BILA HASIL TIDAK SESUAI</div>
+                        <button class="btn btn-outline-danger btn-sm w-100 fw-semibold" onclick="showScreen('ui-03')">↻ Kembali ke Biodata &amp; Verifikasi Ulang (A)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-07: STATUS VERIFIKASI & JADWAL PELATIHAN               -->
+<!-- ========================================================= -->
+<div id="ui-07" class="screen">
+    <nav class="navbar bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2">LPK Karya Mandiri • Status Pendaftaran</span>
+            <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-11')">Buka Dashboard Peserta</button>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 border-warning border-2 h-100">
+                    <span class="badge badge-warn mb-2 py-2 px-3">STATE 1: MENUNGGU STATUS PERSETUJUAN ADMIN</span>
+                    <h5 class="fw-bold">Pendaftaran Sedang Ditinjau Admin LPK Karya Mandiri</h5>
+                    <p class="small text-muted">Hasil AI KYC bukan keputusan akhir. Admin LPK memeriksa berkas Anda sebelum menetapkan kelulusan.</p>
+                    <ul class="small mb-0">
+                        <li><strong>Rekomendasi Awal AI KYC:</strong> <span class="text-teal fw-semibold">Terindikasi Sesuai (92.4%)</span></li>
+                        <li><strong>Keputusan Final Admin:</strong> <span class="text-warning fw-semibold">Menunggu Pemeriksaan...</span></li>
+                        <li><strong>Nomor Registrasi:</strong> REG-KM-2026-0148</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 border-success border-2 h-100">
+                    <span class="badge bg-success mb-2 py-2 px-3">STATE 2: PESERTA TERDAFTAR (DISETUJUI ADMIN)</span>
+                    <h5 class="fw-bold text-success">Selamat! Anda Resmi Terdaftar sebagai Peserta Pelatihan</h5>
+                    <p class="small mb-3">ID Peserta: <strong>PST-2026-0048</strong> • Pemrograman Web (Gelombang III)</p>
+                    <button class="btn btn-success fw-semibold px-4" onclick="showScreen('ui-11')">Masuk Dashboard Peserta (UI-11) →</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-ui p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Informasi Jadwal Pelatihan Peserta Terdaftar (LPK Karya Mandiri)</h6>
+                <span class="badge badge-valid">AKSES TERBUKA ✓</span>
+            </div>
+            <table class="table align-middle mb-0 small">
+                <thead class="table-light"><tr><th>SESI</th><th>HARI &amp; WAKTU</th><th>MATERI &amp; INSTRUKTUR</th><th>RUANG</th></tr></thead>
+                <tbody>
+                    <tr><td class="fw-bold">Pertemuan 1</td><td>Senin, 12 Jan 2027 (08.30–12.00)</td><td>Fundamental HTML5 &amp; CSS3 (Pak Arif)</td><td><span class="badge bg-primary-subtle text-primary">Lab Komputer 1</span></td></tr>
+                    <tr><td class="fw-bold">Pertemuan 2</td><td>Rabu, 14 Jan 2027 (08.30–12.00)</td><td>Grid &amp; Komponen Bootstrap 5 (Pak Arif)</td><td><span class="badge bg-primary-subtle text-primary">Lab Komputer 1</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-08: ADMIN LPK — ANTREAN VERIFIKASI AI KYC              -->
+<!-- ========================================================= -->
+<div id="ui-08" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link active" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <div class="alert alert-info py-2 small mb-4"><strong>ISOLASI DATA TENANT AKTIF: LPK KARYA MANDIRI (tenant_id = LPK-002)</strong> — Data LPK lain terpisah sepenuhnya.</div>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-primary border-4"><small class="text-muted">Total Pendaftar</small><h4 class="fw-bold mb-0">148 Peserta</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-warning border-4"><small class="text-muted">Menunggu Admin</small><h4 class="fw-bold mb-0">14 Berkas</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-info border-4"><small class="text-muted">Terindikasi Sesuai</small><h4 class="fw-bold mb-0">112 Berkas</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-success border-4"><small class="text-muted">Peserta Terdaftar</small><h4 class="fw-bold mb-0">96 Peserta</h4></div></div>
+            </div>
+            <div class="card-ui p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Daftar Pemeriksaan Hasil Verifikasi AI KYC</h5>
+                    <button class="btn btn-outline-success btn-sm">↓ Export Laporan (.xlsx)</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0">
+                        <thead class="table-light"><tr><th>PESERTA &amp; NIK</th><th>KEASLIAN</th><th>OCR</th><th>FACE MATCH</th><th>REKOMENDASI AI</th><th>AKSI</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Ananda Adhitama A.</strong><br><span class="text-muted">3328091205010004</span></td>
+                                <td>98%</td><td>Cocok</td><td class="text-success fw-bold">92.4%</td>
+                                <td><span class="badge badge-valid">Terindikasi Sesuai</span></td>
+                                <td><button class="btn btn-primary btn-sm" onclick="showScreen('ui-09')">Periksa →</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Siti Rahmawati</strong><br><span class="text-muted">3328114502020001</span></td>
+                                <td>89%</td><td>1 Selisih</td><td class="text-warning fw-bold">76.8%</td>
+                                <td><span class="badge badge-warn">Perlu Periksa Ulang</span></td>
+                                <td><button class="btn btn-primary btn-sm" onclick="showScreen('ui-09')">Periksa →</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rizki Pratama Putra</strong><br><span class="text-muted">3329041809000003</span></td>
+                                <td>61%</td><td>Buram</td><td class="text-danger fw-bold">58.1%</td>
+                                <td><span class="badge badge-danger-soft">Tidak Sesuai</span></td>
+                                <td><button class="btn btn-dark btn-sm" onclick="showScreen('ui-09')">Tinjau →</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-09: ADMIN LPK — DETAIL & KEPUTUSAN FINAL KYC           -->
+<!-- ========================================================= -->
+<div id="ui-09" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link active" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <div class="card-ui p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Detail Pemeriksaan KYC: Ananda Adhitama A. (REG-KM-2026-0148)</h5>
+                        <small class="text-muted">Program: Pemrograman Web (Gel. III) • NIK: 3328091205010004</small>
+                    </div>
+                    <span class="badge tenant-pill py-2 px-3">AI: Terindikasi Sesuai</span>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="ktp-mock mb-2">
+                            <div class="fw-bold text-primary border-bottom border-primary pb-1 mb-2 text-center">PROVINSI JAWA TENGAH • KOTA TEGAL</div>
+                            <div><strong>NIK : 3328091205010004</strong><br>Nama : ANANDA ADHITAMA A.<br>TTL : TEGAL, 12-05-2001</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge badge-valid w-50 py-2">Keaslian KTP: 98% (Asli)</span>
+                            <span class="badge badge-valid w-50 py-2">Face Match: 92.4% (Cocok)</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h6 class="fw-bold">Audit Hasil OCR vs Biodata</h6>
+                        <div class="d-flex justify-content-between p-2 border rounded mb-2 small"><span>NIK: 3328091205010004</span><span class="badge badge-valid">Cocok ✓</span></div>
+                        <div class="d-flex justify-content-between p-2 border rounded mb-2 small"><span>Nama: ANANDA ADHITAMA A.</span><span class="badge badge-valid">Cocok ✓</span></div>
+                        <div class="d-flex justify-content-between p-2 border rounded small"><span>TTL: TEGAL, 12-05-2001</span><span class="badge badge-valid">Cocok ✓</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-ui p-4 border-primary border-2">
+                <span class="badge bg-primary mb-2 py-2 px-3">KEPUTUSAN FINAL ADMIN LPK (HUMAN-IN-THE-LOOP)</span>
+                <textarea class="form-control mb-3" rows="2" placeholder="Catatan verifikasi admin...">Dokumen KTP jelas, data biodata cocok 100% dengan hasil OCR, dan foto selfie sesuai identitas.</textarea>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-success fw-semibold px-4" onclick="showScreen('ui-14')">✓ Setujui Pendaftaran (Lanjut ke UI-14)</button>
+                    <button class="btn btn-warning fw-semibold">↻ Minta Perbaikan (Jalur A/B)</button>
+                    <button class="btn btn-danger fw-semibold">✕ Tolak Pendaftaran</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-10: DASHBOARD SUPER ADMIN GLOBAL                       -->
+<!-- ========================================================= -->
+<div id="ui-10" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">PLATFORM PUSAT</h6>
+            <small class="text-info d-block mb-4">Kontrol Lintas Tenant</small>
+            <nav class="nav flex-column">
+                <a class="nav-link active"><i class="bi bi-globe me-2"></i>Dashboard Global</a>
+                <a class="nav-link" onclick="showScreen('ui-08')"><i class="bi bi-building me-2"></i>Lihat Admin LPK (UI-08)</a>
+                <a class="nav-link" onclick="showScreen('ui-01')"><i class="bi bi-house me-2"></i>Lihat Portal Utama</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <h4 class="fw-bold mb-3">Panel Kontrol Super Admin — LPK Multi-Tenant</h4>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-primary border-4"><small class="text-muted">Total Tenant LPK</small><h4 class="fw-bold mb-0">18 Lembaga</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-info border-4"><small class="text-muted">Total Peserta</small><h4 class="fw-bold mb-0">2.410 Orang</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-warning border-4"><small class="text-muted">Verifikasi AI KYC</small><h4 class="fw-bold mb-0">1.890 Request</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3 border-top border-success border-4"><small class="text-muted">Akurasi Lolos AI</small><h4 class="fw-bold mb-0">88.6%</h4></div></div>
+            </div>
+            <div class="card-ui p-4">
+                <h6 class="fw-bold mb-3">Manajemen Tenant LPK &amp; Statistik KYC</h6>
+                <table class="table align-middle small mb-0">
+                    <thead class="table-light"><tr><th>NAMA TENANT LPK</th><th>PESERTA</th><th>PAKET</th><th>STATUS</th></tr></thead>
+                    <tbody>
+                        <tr><td class="fw-bold">LPK Karya Mandiri (Tegal)</td><td>412</td><td>Pro KYC</td><td><span class="badge badge-valid">AKTIF</span></td></tr>
+                        <tr><td class="fw-bold">LPK Nusantara Teknik (Brebes)</td><td>285</td><td>Standar</td><td><span class="badge badge-valid">AKTIF</span></td></tr>
+                        <tr><td class="fw-bold">LPK Cipta Muda (Slawi)</td><td>54</td><td>Trial</td><td><span class="badge badge-warn">LIMIT KYC</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-11: DASHBOARD PESERTA & PROFIL                         -->
+<!-- ========================================================= -->
+<div id="ui-11" class="screen">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <span class="badge rounded-pill tenant-pill px-3 py-2 d-none d-md-inline">LPK Karya Mandiri • Peserta Terdaftar</span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm" onclick="showScreen('ui-11')">Dashboard</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-12')">Presensi Face ID</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-13')">Riwayat &amp; Sertifikat</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="card-ui p-3 border-top border-primary border-4"><small class="text-muted">Program Pelatihan Aktif</small><h5 class="fw-bold mb-0">Pemrograman Web (Gel. III)</h5><small class="text-primary">LPK Karya Mandiri • Kota Tegal</small></div></div>
+            <div class="col-md-4"><div class="card-ui p-3 border-top border-info border-4"><small class="text-muted">Persentase Kehadiran</small><h5 class="fw-bold mb-0">92% (11 / 12 Sesi)</h5><small class="text-success">Presensi Face ID + Radius GPS</small></div></div>
+            <div class="col-md-4"><div class="card-ui p-3 border-top border-success border-4"><small class="text-muted">Sertifikat Tersedia</small><h5 class="fw-bold mb-0">1 Sertifikat Siap Unduh</h5><small class="text-success">Status Program: Lulus / Selesai</small></div></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card-ui p-4 text-center h-100">
+                    <div class="bg-primary-subtle rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3 border border-primary border-3" style="width:110px;height:110px;">
+                        <i class="bi bi-person-fill text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                    <span class="badge badge-valid mb-2 px-3 py-1">✓ TERVERIFIKASI AI KYC</span>
+                    <h5 class="fw-bold mb-0">Ananda Adhitama A.</h5>
+                    <small class="text-muted d-block mb-3">ID Peserta: PST-2026-0048</small>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success fw-semibold">⬇ Unduh Kartu Peserta (PDF)</button>
+                        <button class="btn btn-outline-primary">✎ Edit No. HP &amp; Alamat</button>
+                    </div>
+                    <small class="text-muted d-block mt-3">NIK &amp; Nama terkunci sesuai validasi KTP.</small>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card-ui p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Biodata Profil Peserta (Terkunci Hasil AI KYC)</h5>
+                    <div class="row g-3 small mb-4">
+                        <div class="col-md-6"><label class="text-muted fw-semibold">NIK (Masked untuk Privasi)</label><div class="p-2 bg-light border rounded">3328091205****** (Terkunci)</div></div>
+                        <div class="col-md-6"><label class="text-muted fw-semibold">Nama Lengkap Sesuai KTP</label><div class="p-2 bg-light border rounded">ANANDA ADHITAMA AFRIANSYAH</div></div>
+                        <div class="col-md-6"><label class="text-muted fw-semibold">Tempat, Tanggal Lahir</label><div class="p-2 bg-light border rounded">Tegal, 12 Mei 2001</div></div>
+                        <div class="col-md-6"><label class="text-muted fw-semibold">Jenis Kelamin</label><div class="p-2 bg-light border rounded">Laki-laki</div></div>
+                        <div class="col-md-6"><label class="text-muted fw-semibold">Nomor WhatsApp Aktif</label><div class="p-2 bg-light border rounded">0812-3456-7890</div></div>
+                        <div class="col-md-6"><label class="text-muted fw-semibold">Pendidikan Terakhir</label><div class="p-2 bg-light border rounded">D4 / S1 Teknik Informatika</div></div>
+                        <div class="col-12"><label class="text-muted fw-semibold">Alamat Domisili</label><div class="p-2 bg-light border rounded">Jl. Merdeka No. 14 RT 02 RW 04, Kel. Slawi, Kab. Tegal</div></div>
+                    </div>
+                    <div class="mt-auto p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background:#F0FDFA; border:1px solid #0D9488;">
+                        <span class="small fw-semibold text-dark">Sesi hari ini: Pemrograman Web — Pertemuan 12 (08.30 WIB, Lab Komputer 1)</span>
+                        <button class="btn text-white btn-sm fw-semibold" style="background:#0D9488;" onclick="showScreen('ui-12')">Absen Face ID Sekarang →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-12: PRESENSI FACE ID + RADIUS LOKASI (GPS)             -->
+<!-- ========================================================= -->
+<div id="ui-12" class="screen">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-11')">Dashboard</button>
+                <button class="btn btn-primary btn-sm" onclick="showScreen('ui-12')">Presensi Face ID</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-13')">Riwayat &amp; Sertifikat</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="camera-box h-100">
+                    <h5 class="fw-bold mb-1">Kamera Presensi Face ID &amp; Liveness Check</h5>
+                    <p class="small text-white-50 mb-3">Arahkan wajah ke dalam bingkai oval dan kedipkan mata sekali:</p>
+                    <div class="camera-viewport mb-3">
+                        <div class="face-oval"><i class="bi bi-person-fill text-warning" style="font-size: 6rem;"></i></div>
+                        <span class="badge bg-success px-3 py-2 rounded-pill">✓ LIVENESS PASSED • MATCH: 94.2%</span>
+                    </div>
+                    <div class="d-flex gap-2 mb-2">
+                        <button class="btn btn-primary w-50 fw-semibold">● Hadir Masuk (08.00)</button>
+                        <button class="btn btn-outline-light w-50">○ Hadir Pulang (12.00)</button>
+                    </div>
+                    <button class="btn btn-secondary w-100">↻ Ambil Ulang Foto Wajah</button>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card-ui p-4 h-100">
+                    <h5 class="fw-bold mb-1">Validasi Radius Tempat Pelatihan (GPS Geofencing)</h5>
+                    <p class="small text-muted mb-3">Lokasi LPK Karya Mandiri • Maksimal radius presensi: 50 Meter</p>
+                    <div class="map-mock mb-3">
+                        <div class="map-radius"></div>
+                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                            <span class="badge bg-primary rounded-circle p-2 border border-white border-2"> </span>
+                            <div class="small fw-bold text-primary mt-1">LPK Karya Mandiri</div>
+                        </div>
+                        <div class="position-absolute" style="top: 32%; left: 38%;">
+                            <span class="badge bg-success rounded-circle p-1 border border-white border-2"> </span>
+                            <span class="badge bg-success">Posisi Anda (18m)</span>
+                        </div>
+                    </div>
+                    <div class="alert alert-success small mb-3">
+                        <strong>✓ DI DALAM RADIUS LOKASI PELATIHAN</strong><br>
+                        Jarak terdeteksi: 18 meter dari titik gedung LPK Karya Mandiri (Maks. 50m).
+                    </div>
+                    <div class="bg-light border rounded p-3 small mb-3">
+                        <strong>Program: Pemrograman Web (Gel. III) • Pertemuan 12</strong><br>
+                        Instruktur: Pak Arif • Ruang: Lab Komputer 1 • 08.30 - 12.00 WIB
+                    </div>
+                    <button class="btn btn-primary w-100 py-2 fw-semibold" onclick="alert('Presensi Face ID berhasil dicatat dalam radius 18m!')">✓ Kirim Presensi Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-13: RIWAYAT PROGRAM PELATIHAN & DOWNLOAD SERTIFIKAT    -->
+<!-- ========================================================= -->
+<div id="ui-13" class="screen">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-2">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><span class="badge bg-primary me-2">LPK</span>LPK-Hub Multi-Tenant</span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-11')">Dashboard</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="showScreen('ui-12')">Presensi Face ID</button>
+                <button class="btn btn-primary btn-sm" onclick="showScreen('ui-13')">Riwayat &amp; Sertifikat</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <h4 class="fw-bold mb-1">Riwayat Program Pelatihan &amp; Unduh Sertifikat</h4>
+        <p class="text-muted small mb-3">Daftar seluruh program pelatihan yang pernah dan sedang Anda ikuti lintas tenant LPK.</p>
+        <div class="row g-2 mb-3">
+            <div class="col-md-5"><input type="text" class="form-control" placeholder="Cari nama program atau nama LPK..."></div>
+            <div class="col-md-3"><select class="form-select"><option>Status: Semua</option><option>Berjalan</option><option>Lulus</option></select></div>
+        </div>
+        <div class="card-ui p-3">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 small">
+                    <thead class="table-light"><tr><th>PROGRAM PELATIHAN</th><th>PENYELENGGARA &amp; LOKASI</th><th>PERIODE</th><th>KEHADIRAN</th><th>STATUS</th><th>SERTIFIKAT</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Pemrograman Web &amp; Bootstrap 5</strong><br><span class="text-muted">Gelombang III • 12 Minggu</span></td>
+                            <td><strong>LPK Karya Mandiri</strong><br><span class="text-muted">Kota Tegal, Jawa Tengah</span></td>
+                            <td>Jan - Apr 2027</td><td class="fw-bold">92%</td>
+                            <td><span class="badge bg-primary-subtle text-primary">Berjalan</span></td>
+                            <td><span class="badge bg-light text-muted border py-2 px-3">Belum Tersedia</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Desain Grafis &amp; UI/UX Digital</strong><br><span class="text-muted">Gelombang I • 8 Minggu</span></td>
+                            <td><strong>LPK Karya Mandiri</strong><br><span class="text-muted">Kota Tegal, Jawa Tengah</span></td>
+                            <td>Sep - Nov 2026</td><td class="fw-bold">100%</td>
+                            <td><span class="badge badge-valid">Lulus</span></td>
+                            <td><button class="btn btn-success btn-sm fw-semibold">⬇ Download PDF</button><div class="text-muted" style="font-size:11px;">NO: SRT-KM-2026-019</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dasar Komputer &amp; Office</strong><br><span class="text-muted">Gelombang II • 6 Minggu</span></td>
+                            <td><strong>LPK Nusantara Teknik</strong><br><span class="text-muted">Kab. Brebes, Jawa Tengah</span></td>
+                            <td>Mei - Jun 2026</td><td class="fw-bold">95%</td>
+                            <td><span class="badge badge-valid">Lulus</span></td>
+                            <td><button class="btn btn-success btn-sm fw-semibold">⬇ Download PDF</button><div class="text-muted" style="font-size:11px;">NO: SRT-NT-2026-084</div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-14: ADMIN LPK — PERSETUJUAN PESERTA IKUT PROGRAM       -->
+<!-- ========================================================= -->
+<div id="ui-14" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link active" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <h4 class="fw-bold mb-1">Persetujuan Peserta Mengikuti Program Pelatihan</h4>
+            <p class="text-muted small mb-3">Menetapkan peserta yang telah lolos KYC untuk resmi masuk ke kelas program &amp; gelombang.</p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm"><option>Program: Pemrograman Web</option></select>
+                    <select class="form-select form-select-sm"><option>Gelombang III</option></select>
+                </div>
+                <span class="badge tenant-pill py-2 px-3 border border-info">Sisa Kuota: 12 / 50 Kursi</span>
+            </div>
+            <div class="card-ui p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Antrean Persetujuan Program (Terisolasi LPK Karya Mandiri)</h6>
+                    <button class="btn btn-success btn-sm fw-semibold">✓ Approve Terpilih (2)</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle small mb-0">
+                        <thead class="table-light"><tr><th><input type="checkbox"></th><th>PESERTA &amp; ID</th><th>STATUS AI KYC</th><th>PROGRAM &amp; GEL.</th><th>STATUS IKUT</th><th>AKSI</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="checkbox" checked></td>
+                                <td><strong>Ananda Adhitama A.</strong><br><span class="text-muted">ID: PST-2026-0048</span></td>
+                                <td><span class="badge badge-valid">✓ Valid (92.4%)</span></td>
+                                <td>Pemrograman Web<br><span class="text-muted">Gelombang III</span></td>
+                                <td><span class="badge badge-warn">Menunggu</span></td>
+                                <td><button class="btn btn-success btn-sm me-1">Setujui</button><button class="btn btn-outline-danger btn-sm">Tolak</button></td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox" checked></td>
+                                <td><strong>Dewi Lestari</strong><br><span class="text-muted">ID: PST-2026-0051</span></td>
+                                <td><span class="badge badge-valid">✓ Valid (94.0%)</span></td>
+                                <td>Pemrograman Web<br><span class="text-muted">Gelombang III</span></td>
+                                <td><span class="badge badge-warn">Menunggu</span></td>
+                                <td><button class="btn btn-success btn-sm me-1">Setujui</button><button class="btn btn-outline-danger btn-sm">Tolak</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-15: ADMIN LPK — DAFTAR PRESENSI PESERTA                -->
+<!-- ========================================================= -->
+<div id="ui-15" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link active" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <h4 class="fw-bold mb-1">Daftar Presensi Peserta per Program Pelatihan</h4>
+            <p class="text-muted small mb-3">Monitoring kehadiran harian berbasis Face ID dan validasi radius lokasi LPK.</p>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card-ui p-3"><small class="text-muted">Total Peserta</small><h4 class="fw-bold text-primary mb-0">38</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3"><small class="text-muted">Hadir</small><h4 class="fw-bold text-success mb-0">35</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3"><small class="text-muted">Izin / Sakit</small><h4 class="fw-bold text-warning mb-0">2</h4></div></div>
+                <div class="col-6 col-md-3"><div class="card-ui p-3"><small class="text-muted">Alpa</small><h4 class="fw-bold text-danger mb-0">1</h4></div></div>
+            </div>
+            <div class="card-ui p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Rekap Kehadiran • Pemrograman Web (Gel. III) — 14 Jan 2027</h6>
+                    <button class="btn btn-outline-success btn-sm">↓ Export Excel (.xlsx)</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle small mb-0">
+                        <thead class="table-light"><tr><th>PESERTA</th><th>WAKTU</th><th>BUKTI FACE ID</th><th>RADIUS GPS</th><th>STATUS</th><th>AKSI</th></tr></thead>
+                        <tbody>
+                            <tr><td class="fw-bold">Ananda Adhitama A.</td><td>08:14 WIB</td><td><span class="badge bg-primary-subtle text-primary">Match 94.2%</span></td><td><span class="badge badge-valid">✓ Dalam Radius (18m)</span></td><td><span class="badge badge-valid">Hadir</span></td><td><button class="btn btn-link btn-sm p-0">Ubah</button></td></tr>
+                            <tr><td class="fw-bold">Siti Rahmawati</td><td>08:22 WIB</td><td><span class="badge bg-primary-subtle text-primary">Match 91.8%</span></td><td><span class="badge badge-valid">✓ Dalam Radius (24m)</span></td><td><span class="badge badge-valid">Hadir</span></td><td><button class="btn btn-link btn-sm p-0">Ubah</button></td></tr>
+                            <tr><td class="fw-bold">Rizki Pratama</td><td>-</td><td><span class="badge bg-light text-dark border">Manual Admin</span></td><td><span class="badge badge-warn">⚠ Override Izin</span></td><td><span class="badge badge-warn">Izin</span></td><td><button class="btn btn-link btn-sm p-0">Ubah</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-16: ADMIN LPK — UPLOAD SERTIFIKAT PESERTA              -->
+<!-- ========================================================= -->
+<div id="ui-16" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link active" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <h4 class="fw-bold mb-1">Upload Sertifikat Peserta per Program Pelatihan</h4>
+            <p class="text-muted small mb-3">Unggah file sertifikat PDF per peserta atau massal untuk otomatis muncul di dashboard peserta.</p>
+            <div class="card-ui p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="small fw-semibold">Program: Pemrograman Web (Gel. III) &nbsp;|&nbsp; Lulus: 38 Peserta &nbsp;|&nbsp; Terunggah: 25 &nbsp;|&nbsp; Belum: 13</span>
+                <button class="btn btn-primary btn-sm fw-semibold">⬆ Upload Massal (.ZIP)</button>
+            </div>
+            <div class="card-ui p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle small mb-0">
+                        <thead class="table-light"><tr><th>PESERTA</th><th>KEHADIRAN</th><th>NOMOR SERTIFIKAT</th><th>FILE PDF</th><th>STATUS</th><th>AKSI</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Ananda Adhitama A.</td><td class="text-success fw-semibold">92% (Lulus)</td>
+                                <td><input type="text" class="form-control form-control-sm" value="SRT-KM-2027-001"></td>
+                                <td><a href="#" class="text-decoration-none">sertif_ananda.pdf</a></td>
+                                <td><span class="badge badge-valid">Terbit</span></td>
+                                <td><button class="btn btn-outline-primary btn-sm">Ganti PDF</button></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Dewi Lestari</td><td class="text-success fw-semibold">100% (Lulus)</td>
+                                <td><input type="text" class="form-control form-control-sm" value="SRT-KM-2027-002"></td>
+                                <td class="text-muted">Belum diunggah</td>
+                                <td><span class="badge bg-light text-muted border">Draft</span></td>
+                                <td><button class="btn btn-success btn-sm fw-semibold">Upload PDF</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- UI-17: ADMIN LPK — GENERATOR LAPORAN DINAS OTOMATIS       -->
+<!-- ========================================================= -->
+<div id="ui-17" class="screen">
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <h6 class="fw-bold text-white mb-0">LPK KARYA MANDIRI</h6>
+            <small class="text-info d-block mb-4">Isolasi Tenant Aktif (LPK-002)</small>
+            <nav class="nav flex-column">
+                <a class="nav-link" onclick="showScreen('ui-08')"><i class="bi bi-shield-check me-2"></i>Verifikasi KYC</a>
+                <a class="nav-link" onclick="showScreen('ui-14')"><i class="bi bi-person-check me-2"></i>Persetujuan Peserta</a>
+                <a class="nav-link" onclick="showScreen('ui-15')"><i class="bi bi-camera me-2"></i>Daftar Presensi</a>
+                <a class="nav-link" onclick="showScreen('ui-16')"><i class="bi bi-award me-2"></i>Upload Sertifikat</a>
+                <a class="nav-link active" onclick="showScreen('ui-17')"><i class="bi bi-file-earmark-pdf me-2"></i>Laporan Dinas</a>
+            </nav>
+        </div>
+        <div class="admin-content">
+            <h4 class="fw-bold mb-1">Generator Laporan Dinas Otomatis per Program Pelatihan</h4>
+            <p class="text-muted small mb-4">Menyusun paket dokumen laporan dinas lengkap secara otomatis dari data sistem.</p>
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <div class="card-ui p-4 h-100">
+                        <h6 class="fw-bold mb-3">1. Pengaturan &amp; Kelengkapan Data</h6>
+                        <select class="form-select mb-3"><option>Program: Pemrograman Web (Gel. III)</option></select>
+                        <div class="small fw-bold mb-2">7 Komponen Wajib Laporan Dinas:</div>
+                        <div class="d-grid gap-2 mb-4 small">
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Cover Laporan per Program Pelatihan</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Biodata / Profil LPK (Izin &amp; Akreditasi)</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Data Alat Pelatihan (Nama, Jumlah, Kondisi)</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Bahan Ajar / Modul Pelatihan</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Daftar Peserta Didik per Program</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Lampiran Foto KTP Peserta (dari AI KYC)</div>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle">✓ Rekap Daftar Hadir Selama Masa Pelatihan</div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary fw-semibold py-2">⬇ Generate &amp; Download PDF</button>
+                            <button class="btn btn-outline-success fw-semibold">Export Lampiran Excel (.xlsx)</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="card-ui p-4 bg-secondary-subtle h-100">
+                        <h6 class="fw-bold mb-3">2. Live Preview Dokumen Laporan (Halaman 1 / 24)</h6>
+                        <div class="a4-preview text-center">
+                            <div class="bg-dark text-white py-3 px-2 fw-bold mb-5 rounded">LAPORAN PELAKSANAAN PELATIHAN</div>
+                            <div class="text-muted small fw-semibold mb-1">PROGRAM PELATIHAN</div>
+                            <h4 class="fw-bold text-primary mb-1">PEMROGRAMAN WEB &amp; BOOTSTRAP 5</h4>
+                            <div class="fw-semibold mb-4">GELOMBANG III • 2027</div>
+                            <hr class="mx-auto my-4" style="width: 60%; border: 2px solid #0D9488; opacity: 1;">
+                            <h6 class="fw-bold mb-1">LPK KARYA MANDIRI TEGAL</h6>
+                            <p class="small text-muted mb-4">Akreditasi A • Jl. Merdeka No. 14, Tegal</p>
+                            <div class="bg-light border rounded p-3 text-start small mx-auto" style="max-width: 300px;">
+                                <strong>Isi Paket Laporan:</strong>
+                                <ul class="mb-0 mt-1 ps-3">
+                                    <li>Profil LPK, Data Alat &amp; Modul Ajar</li>
+                                    <li>Daftar Peserta Didik &amp; Lampiran KTP</li>
+                                    <li>Rekap Daftar Hadir (12 Pertemuan)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(id);
+        if (target) {
+            target.classList.add('active');
+            document.getElementById('screenSelect').value = id;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+</body>
+</html>
